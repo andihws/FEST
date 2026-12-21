@@ -77,9 +77,6 @@ The optimiser, encoder sizes and temperature default to FLARE's public `params.y
 ## Cluster quick start (Tufts HPC)
 
 ```bash
-# 0) copy the repo (from your Mac)
-scp -r ~/CS166/FP/FEST yzhang80@login.cluster.tufts.edu:~/CS166/
-
 # 1) environment: reuse the FLARE env (FastMAGMa is already installed there)
 module load miniforge; eval "$(conda shell.bash hook)"; conda activate flare
 python -c "import fastmagma" || pip install --no-deps git+https://github.com/mlao01-x/fastmagma.git
