@@ -21,7 +21,7 @@ molecule ─► FastMAGMa fragments ─► MAGMa match (formula, H range, top-k 
 
 At test time, each candidate's fragments are selected using the **query spectrum's** peaks. This is the same thing MAGMa does when it annotates a candidate, and it never sees the true answer. A spectrum–molecule pair uses the intact molecule plus the cheapest fragments its peaks selected, at most `frag_max_rows` rows.
 
-During training, selection is done for every spectrum–molecule pair in the batch (`frag_train_pairs: all`), with the same per-pair rule, so every training pair sees exactly the rows it would get at test (`tests/test_cpu.py` checks this). The fragment encoder runs once on the union of the rows that the batch's spectra selected.
+During training, selection is done for every spectrum–molecule pair in the batch, with the same per-pair rule, so every training pair sees exactly the rows it would get at test (`tests/test_cpu.py` checks this). The fragment encoder runs once on the union of the rows that the batch's spectra selected.
 
 ## Repository layout
 
@@ -31,6 +31,7 @@ configs/fest_magma.yaml      main method (selection + peak->fragment loss)
 configs/fest_magma_noaux.yaml  ablation: no peak->fragment loss
 configs/fest_enum.yaml       ablation: no peak selection (cheapest fragments)
 configs/smoke.yaml           1-epoch check
+configs/sweeps/              every tuning run (grid_*, mg_*, b3_*, b4_combo = headline)
 fest/fragments/library.py    FastMAGMa enumeration, MAGMa cost ranking, cache, SQLite store
 fest/fragments/matching.py   peak->fragment explanation, top-k, batch masks and labels
 fest/fragments/features.py   fragment descriptor vector
@@ -66,13 +67,11 @@ The main knobs:
 | `frag_features` | all groups | [] disables the descriptors |
 | `aux_weight` | 0.2 | Peak→fragment loss weight (0 = off) |
 | `aux_positive` | topk | `best` = only the cheapest explanation |
-| `score_mode` | both | `peak` or `row` for a one-sided MaxSim |
 | `peak_weighting` | uniform | `intensity` |
-| `monitor` | val_contr_loss | Checkpoint metric (contrastive part only, like FLARE's val loss) |
 | `test_fold` | test | Fold whose spectra `test.py` ranks; `val` for model selection |
 | `test_sample_mols` | null | Rank only N random target molecules of that fold (null = all) |
 
-The optimiser, encoder sizes and temperature default to FLARE's public `params.yaml`, so FEST is comparable to our from-scratch FLARE-atoms run (A).
+The optimiser, encoder sizes and temperature default to FLARE's public `params.yaml`, so the untuned FEST runs start from the same settings as FLARE. The checkpoint kept within a run is the one with the lowest `val_contr_loss` (as FLARE).
 
 ## Cluster quick start (Tufts HPC)
 
@@ -208,16 +207,17 @@ The result pickle has the same format as FLARE's, so FLARE's `eval.py` also work
 - `summary_cand_by_mass.txt`. Counts tie often, and the remaining ties are broken in a seeded random order that never looks at the label. The pickles hold one such order, so `evaluate.py` gives CIs and MCES@1 for it. The summary also gives the exact expected rank@k over all tie orders, plus the pessimistic (target last among ties) and optimistic bounds. Report the expected value next to the CI.
 - Both pickles keep the raw `n_explained` and `cost` per candidate.
 
-## What to compare
+## Results (MassSpecGym test, rank@1 %)
 
-| Comparison | Question |
-|---|---|
-| `fest_magma` vs FLARE-atoms from scratch (A, 38.69 r@1) | Do MAGMa fragments beat atoms as the unit? |
-| `fest_magma` vs count baseline | Does the learned model add anything beyond counting the peaks MAGMa explains? |
-| `fest_magma` vs Option 2 (31.09) | Same fragment encoder; does MAGMa selection + supervision help? |
-| `fest_magma` vs `fest_magma_noaux` | Effect of the peak→fragment loss |
-| `fest_magma_noaux` vs `fest_enum` | Effect of peak-based selection alone |
-| `frag_topk` 1 / 3 / 10, `frag_depth` 2 / 3 | Sensitivity |
+| Config | Question | Mass candidates | Formula candidates |
+|---|---|---|---|
+| `fest_enum` | Fragments chosen without the spectrum | 26.37 | – |
+| `fest_magma_noaux` | + MAGMa peak-based selection | 47.79 | 22.94 |
+| `fest_magma` | + peak→fragment loss | 51.03 | 27.40 |
+| `sweeps/b4_combo` | Tuned (chosen by validation rank@1) | 53.93 | 30.07 |
+| count + cost baseline | No learning: count MAGMa-explained peaks | 32.59 | 14.58 |
+
+`b4_combo` = aux weight 0.5, weight decay 1e-4, GCN 128-256-512, temperature 0.05, intensity-weighted peaks, lr 1e-4. 24 configs were compared on validation rank@1 (`configs/sweeps/`). Depth 3 was chosen with `scripts/peak_coverage.py` (depth 4 is ~10x slower with no better true/decoy separation); no model was trained at another depth.
 
 ## Known limitations
 
@@ -225,8 +225,8 @@ The result pickle has the same format as FLARE's, so FLARE's `eval.py` also work
 - **Simplified MAGMa.** FastMAGMa removes atoms rather than breaking bonds one at a time. Its cost is the sum of cut-bond weights, and there is no recursive scoring of sub-fragments as in full MAGMa.
 - **Approximate top-k.** Only `frag_per_formula` cheapest fragments per heavy formula are stored, so top-k is computed within those.
 - **Row cap.** A pair uses at most `frag_max_rows` rows, so the most expensive explanations of very large spectra are dropped, in training and at test alike.
-- **Hyperparameters were not tuned for FEST.** The model sizes, learning rate and temperature come from FLARE's atom model.
-- **Single seed.** There is no hard-negative training.
+- **Partial tuning.** The search covered the loss weights, weight decay, GCN size, temperature, learning rate, peak weighting, pooling, dropout, batch size and some MAGMa settings. Embedding size, transformer depth and fragment generation settings stayed at their defaults.
+- **Seeds.** Two extra seeds of the base setting moved test rank@1 by about 1 point, so smaller differences are noise. There is no hard-negative training.
 
 ## Credits
 

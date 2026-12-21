@@ -48,21 +48,6 @@ def load_mist(path: str, formula: str, precursor_mz: float):
     return mzs[order], forms[order], ints[order]
 
 
-def load_sirius(path: str):
-    try:
-        with open(path) as f:
-            data = json.load(f)
-        frags = data["fragments"]
-        mzs = np.array([e["mz"] for e in frags], dtype=float)
-        forms = np.array([e["molecularFormula"] for e in frags])
-        ints = np.array([e["relativeIntensity"] for e in frags], dtype=float)
-        ints[forms == data["molecularFormula"]] = PRECURSOR_INTENSITY
-    except Exception:
-        return None
-    order = mzs.argsort()
-    return mzs[order], forms[order], ints[order]
-
-
 def featurize(mzs, forms, ints, max_mz: float, add_intensity: bool = True) -> torch.Tensor:
     """(n_peaks, 14 [+1]) float32: counts / FORMULA_NORM, intensity."""
     keep = np.where(np.asarray(mzs) <= max_mz)[0]
@@ -77,10 +62,7 @@ def featurize(mzs, forms, ints, max_mz: float, add_intensity: bool = True) -> to
 def spectrum_peaks(spec_id, formula, precursor_mz, params) -> torch.Tensor:
     """Peak tensor for one spectrum; precursor-only fallback."""
     path = os.path.join(params["subformula_dir"], f"{spec_id}.json")
-    if params["formula_source"] == "sirius":
-        out = load_sirius(path)
-    else:
-        out = load_mist(path, formula, precursor_mz)
+    out = load_mist(path, formula, precursor_mz)
     if out is None:
         # same fallback as FLARE
         out = (np.array([float(precursor_mz)]), np.array([formula]), np.array([1.0]))

@@ -19,7 +19,7 @@ from fest.models.spectrum import PeakEncoder
 def atom_feature_dim(p) -> int:
     from fest.data.molecules import MolToGraph
 
-    return MolToGraph(p["atom_feature"], p["bond_feature"])("CC").ndata["h"].shape[1]
+    return MolToGraph()("CC").ndata["h"].shape[1]
 
 
 class FEST(pl.LightningModule):
@@ -63,7 +63,7 @@ class FEST(pl.LightningModule):
         allowed = allowed_f[:, fid] & rmask[None]             # (B, B, R)
         s_p, s_r = maxsim(peaks, pmask, rows, allowed, self.peak_weights(batch, pmask),
                           p["empty_score"])
-        contr = contrastive_loss(s_p, s_r, p["contr_temp"], p["score_mode"])
+        contr = contrastive_loss(s_p, s_r, p["contr_temp"])
         loss = contr
         logs = {"contr_loss": contr}
         if p["aux_weight"] > 0:
@@ -124,7 +124,7 @@ class FEST(pl.LightningModule):
         ar = torch.arange(B, device=rows.device)
         own = batch["frag_allowed"][ar[:, None], fid] & rmask  # (B, R)
         scores = paired_scores(peaks, pmask, rows, own, self.peak_weights(batch, pmask),
-                               p["score_mode"], p["empty_score"])
+                               p["empty_score"])
         for ident, cand, s, lab in zip(batch["identifier"], batch["smiles"],
                                        scores.float().cpu().tolist(), batch["label"].tolist()):
             r = self.results[ident]

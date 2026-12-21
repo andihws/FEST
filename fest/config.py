@@ -11,7 +11,7 @@ from fest.constants import CONFIG_DIR, REPO_DIR
 DEFAULTS = CONFIG_DIR / "defaults.yaml"
 PATH_KEYS = (
     "dataset_pth", "subformula_dir", "candidates_pth", "experiment_root",
-    "frag_db_path", "checkpoint_pth",
+    "frag_db_path",
 )
 
 

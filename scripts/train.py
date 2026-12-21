@@ -30,9 +30,6 @@ def main():
     ap.add_argument("--resume", action="store_true", help="continue from <experiment>/last.ckpt")
     args = ap.parse_args()
     p = load_config(args.config, args.set)
-    monitors = ["val_contr_loss", "val_loss"] + (["val_aux_loss"] if p["aux_weight"] > 0 else [])
-    if p["monitor"] not in monitors:
-        sys.exit(f"[FEST] monitor must be one of {monitors}")
     pl.seed_everything(p["seed"])
 
     exp = experiment_dir(p)
@@ -54,7 +51,7 @@ def main():
     data = TrainDataModule(p, batcher)
     model = FEST(**p)
 
-    mon = p["monitor"]
+    mon = "val_contr_loss"  # as FLARE
     callbacks = [
         ModelCheckpoint(dirpath=exp, monitor=mon, mode="min", save_top_k=1,
                         filename="best-{epoch}-{" + mon + ":.3f}", save_last=True),

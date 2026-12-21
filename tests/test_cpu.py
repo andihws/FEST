@@ -229,7 +229,7 @@ def check_scoring():
     rm = torch.rand(B, R) > .3; rm[:, 0] = True
     ref = ns["filip_loss_with_mask"](a, b, pm, rm, 0.05)
     s_p, s_r = maxsim(a, pm, b, rm[None].expand(B, -1, -1))
-    ours = contrastive_loss(s_p, s_r, 0.05, "both")
+    ours = contrastive_loss(s_p, s_r, 0.05)
     assert torch.allclose(ref, ours, atol=1e-5), (ref, ours)
     diag = paired_scores(a, pm, b, rm)
     assert torch.allclose(diag, 0.5 * (s_p + s_r).diagonal(), atol=1e-5)
@@ -494,8 +494,8 @@ if __name__ == "__main__":
     check_ranked_targets()
     for extra in ([], ["aux_weight=0.0"], ["frag_selection=none", "frag_max_rows=12"],
                   ["frag_encoder=context", "frag_pool=max", "frag_features=[]"],
-                  ["frag_train_pairs=own", "score_mode=peak", "peak_weighting=intensity",
-                   "peak_mass_feature=true", "aux_positive=best", "aux_candidates=own_selected",
+                  ["peak_weighting=intensity", "aux_positive=best", "aux_candidates=own_selected",
+                   "aux_temp=0.1", "aux_use_precursor=false", "frag_pool=sum", "grad_clip=1.0",
                    "frag_keep_whole=false", "frag_h_penalty=0.5"]):
         check_end_to_end(["frag_depth=2", "frag_topk=2"] + extra)
     check_scripts()

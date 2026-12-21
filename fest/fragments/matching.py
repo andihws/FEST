@@ -89,9 +89,6 @@ class FragmentBatcher:
         self.selection = params["frag_selection"]
         if self.selection not in ("magma", "none"):
             raise ValueError("frag_selection must be 'magma' or 'none'")
-        self.train_pairs = params["frag_train_pairs"]
-        if self.train_pairs not in ("all", "own"):
-            raise ValueError("frag_train_pairs must be 'all' or 'own'")
         self.max_rows = params["frag_max_rows"]
         self.keep_whole = params["frag_keep_whole"]
         self.use_precursor = params["select_use_precursor"]
@@ -115,7 +112,7 @@ class FragmentBatcher:
         if err > 1e-2 and not self._warned:
             print(f"[FEST] WARNING peak counts not integral (max err {err:.3f})")
             self._warned = True
-        pairwise = train and self.train_pairs == "all"
+        pairwise = train
         all_items = {}
         if pairwise:
             for i, lst in enumerate(peaks):
@@ -231,7 +228,7 @@ class FragmentBatcher:
             for r in lst:
                 users.setdefault(r, set()).add(i)
         if not pairwise:
-            # test or 'own' mode: all spectra
+            # test: all spectra
             users = {r: everyone for r in users}
         return users
 

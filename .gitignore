@@ -1,0 +1,7 @@
+data
+experiments/
+logs/
+__pycache__/
+*.ckpt
+*.pkl
+*.sqlite

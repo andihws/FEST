@@ -16,13 +16,10 @@ result_pth: null                  # null = <experiment>/result_<ckpt>_<test_name
 # ---------------- data ----------------
 dataset_pth: data/MassSpecGym.tsv
 subformula_dir: data/subformulae_default        # MIST subformula JSONs
-formula_source: default                         # default (MIST) | sirius
 candidates_pth: data/MassSpecGym_retrieval_candidates_mass.json
 max_spectra: null                 # debug: first N spectra per fold
 max_mz: 1000
 add_intensity: true               # peak vector = 14 counts + intensity
-atom_feature: full                # light | medium | full (FLARE = full)
-bond_feature: full
 graph_cache_size: 100000          # per data worker
 
 # ---------------- fragments (FastMAGMa + MAGMa selection) ----------------
@@ -35,7 +32,6 @@ frag_min_atoms: 1                 # drop fragments smaller than this
 frag_topk: 3                      # fragments kept per peak, cheapest first (0 = all matches)
 frag_h_penalty: 0.0               # extra cost per H moved from natural count
 frag_selection: magma             # magma = peak-explained only | none = cheapest fragments, no peak filter
-frag_train_pairs: all             # all = select per (spectrum, molecule) pair, as at test | own = own spectrum only
 frag_max_rows: 128                # rows per (spectrum, molecule) pair incl. intact; train = test (0 = no cap)
 frag_keep_whole: true             # intact molecule always a row (false: only as fallback)
 select_use_precursor: true        # precursor peak may select fragments
@@ -53,7 +49,6 @@ peak_attn_heads: 4
 peak_layers: 2
 peak_ff_dim: 2048
 peak_attn_dropout: 0.1
-peak_mass_feature: false          # add neutral peak mass as an input
 atom_in_dim: null                 # null = infer from featurizer
 gnn_channels: [64, 128, 512]
 gnn_dropout: 0.23234950970370824
@@ -63,7 +58,6 @@ frag_feat_dim: 128
 frag_dropout: 0.4
 
 # ---------------- scoring and losses ----------------
-score_mode: both                  # both (FLARE) | peak (peak->fragment) | row (fragment->peak)
 peak_weighting: uniform           # uniform | intensity
 empty_score: -1.0                 # score when a pair has no rows
 contr_temp: 0.022772534845886608
@@ -79,7 +73,6 @@ weight_decay: 1.1586679936312845e-05
 batch_size: 64                    # molecules per training batch
 test_batch_size: 64               # spectrum-candidate pairs per test batch
 max_epochs: 500
-monitor: val_contr_loss           # checkpoint metric (contrastive only, as FLARE)
 grad_clip: 0                      # 0 = off
 num_workers: 8
 accelerator: gpu

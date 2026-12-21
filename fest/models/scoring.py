@@ -32,26 +32,14 @@ def maxsim(peaks, pmask, rows, allowed, peak_weights=None, empty_score=-1.0):
     return s_p.masked_fill(empty, empty_score), s_r.masked_fill(empty, empty_score)
 
 
-def combine(s_p, s_r, mode):
-    if mode == "both":
-        return 0.5 * (s_p + s_r)
-    if mode == "peak":
-        return s_p
-    if mode == "row":
-        return s_r
-    raise ValueError("score_mode must be both/peak/row")
-
-
-def contrastive_loss(s_p, s_r, temperature, mode):
+def contrastive_loss(s_p, s_r, temperature):
     """In-batch InfoNCE, spectrum -> molecule (FLARE form)."""
     labels = torch.arange(s_p.shape[0], device=s_p.device)
     ce = lambda s: F.cross_entropy(s / temperature, labels)
-    if mode == "both":
-        return 0.5 * (ce(s_p) + ce(s_r))
-    return ce(combine(s_p, s_r, mode))
+    return 0.5 * (ce(s_p) + ce(s_r))
 
 
-def paired_scores(peaks, pmask, rows, rmask, peak_weights=None, mode="both", empty_score=-1.0):
+def paired_scores(peaks, pmask, rows, rmask, peak_weights=None, empty_score=-1.0):
     """Item-wise score of spectrum i vs molecule i (test time)."""
     a = F.normalize(peaks, dim=-1)
     b = F.normalize(rows, dim=-1)
@@ -62,7 +50,7 @@ def paired_scores(peaks, pmask, rows, rmask, peak_weights=None, mode="both", emp
     r2p = sim.masked_fill(~pmask[:, :, None], neg).max(1).values
     s_r = _aggregate(r2p, rmask)
     empty = ~rmask.any(-1) | ~pmask.any(-1)
-    s = combine(s_p, s_r, mode)
+    s = 0.5 * (s_p + s_r)
     return s.masked_fill(empty, empty_score)
 
 

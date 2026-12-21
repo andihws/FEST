@@ -167,7 +167,7 @@ class TrainDataModule(pl.LightningDataModule):
         if hasattr(self, "train_ds"):
             return
         table = SpectraTable(self.p, ["train", "val"])
-        graphs = GraphCache(MolToGraph(self.p["atom_feature"], self.p["bond_feature"]),
+        graphs = GraphCache(MolToGraph(),
                             self.p["graph_cache_size"])
         self.train_ds = MoleculeDataset(table, "train", graphs)
         self.val_ds = MoleculeDataset(table, "val", graphs)
@@ -191,7 +191,7 @@ class TestDataModule(pl.LightningDataModule):
             return
         fold = self.p["test_fold"]
         table = SpectraTable(self.p, [fold], ranked=True)
-        graphs = GraphCache(MolToGraph(self.p["atom_feature"], self.p["bond_feature"]),
+        graphs = GraphCache(MolToGraph(),
                             self.p["graph_cache_size"])
         self.test_ds = CandidateDataset(table, self.p["candidates_pth"], graphs, fold=fold)
 
