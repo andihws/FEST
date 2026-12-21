@@ -2,7 +2,7 @@
 
 FEST matches MS/MS spectra to molecules through **fragments**. The molecule is not represented by its atoms (as in FLARE) or by one vector (as in JESTR). It is represented by a set of **fragment embeddings**. Each peak is compared with the fragments that MAGMa says could have produced it.
 
-CS166 (Tufts, Fall 2026) class project. Allison Zhang, Carissa Wang.
+CS166 (Tufts, Fall 2026) class project. Carissa Wang, Allison Zhang.
 
 ## Method in one paragraph
 
