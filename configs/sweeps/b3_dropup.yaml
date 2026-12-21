@@ -1,0 +1,5 @@
+base: grid_aux0.5_wd1e-4.yaml
+run_name: b3_dropup
+peak_dropout: 0.4
+gnn_dropout: 0.4
+frag_dropout: 0.6

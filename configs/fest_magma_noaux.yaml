@@ -1,0 +1,4 @@
+# Ablation: same selection, no peak->fragment loss.
+base: fest_magma.yaml
+run_name: fest_magma_noaux
+aux_weight: 0.0

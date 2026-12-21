@@ -1,0 +1,5 @@
+# 1-epoch check of the main config.
+base: fest_magma.yaml
+run_name: smoke
+max_epochs: 1
+frag_stats_every: 50

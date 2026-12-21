@@ -1,0 +1,4 @@
+# Ablation: no peak-based selection (cheapest fragments by cost).
+base: fest_magma_noaux.yaml
+run_name: fest_enum
+frag_selection: none

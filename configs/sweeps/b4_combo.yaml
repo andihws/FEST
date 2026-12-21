@@ -1,0 +1,6 @@
+base: grid_aux0.5_wd1e-4.yaml
+run_name: b4_combo
+gnn_channels: [128, 256, 512]
+contr_temp: 0.05
+peak_weighting: intensity
+lr: 1.0e-4

@@ -1,0 +1,6 @@
+# Main method: MAGMa-selected fragments + peak->fragment loss.
+base: defaults.yaml
+run_name: fest_magma
+experiment_root: /cluster/scratch/yzhang80/fest_experiments
+# built by scripts/precompute_fragments.py; missing file = enumerate on the fly
+frag_db_path: /cluster/scratch/yzhang80/fest_experiments/frags_d3.sqlite

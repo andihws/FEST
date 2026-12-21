@@ -1,0 +1,17 @@
+# Reuses the FLARE conda env on the cluster (torch, dgl 1.1.3, dgllife, PL 2.x, rdkit).
+torch>=2.0
+pytorch-lightning>=2.0,<2.5
+dgl==1.1.3
+dgllife==0.3.2
+rdkit
+numpy
+pandas
+scipy
+pyyaml
+tqdm
+tensorboard
+# MCES@1 in scripts/evaluate.py
+myopic-mces
+pulp
+# fragment enumeration
+fastmagma @ git+https://github.com/mlao01-x/fastmagma.git

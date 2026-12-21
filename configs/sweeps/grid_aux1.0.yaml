@@ -1,0 +1,4 @@
+base: ../fest_magma.yaml
+run_name: grid_aux1.0
+aux_weight: 1.0
+weight_decay: 1.1586679936312845e-05
